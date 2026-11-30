@@ -1,0 +1,25 @@
+# Plano de testes — Go Auto v61 a v66 (30/11/2026)
+
+- **O que se testa:** tudo o que mudou de 27/11 a 30/11:
+  - v61: IVA nos orçamentos e o ecrã «Impostos sobre vendas (IVA)»;
+  - v62: IVA de compra em encomendas e receções;
+  - v63: um só IVA por artigo, receção direta no painel de compras e conta a pagar a seguir à receção;
+  - v64: linhas sem artigo, conta a pagar sem parcelas e fornecedor nas parcelas;
+  - v65: permissão máxima do dono e da Direção;
+  - v66: setores das horas e serviços, IVA de serviços e horas, financeiro do orçamento sem parcelas.
+- **Ambiente:** réplica local do Go Auto (mesmo código que produção, MariaDB) com dados **fictícios**. Produção só em leitura (contagens e verificações de código), nunca a gravar dados de clientes.
+- **Critério de «passa / não passa»:**
+  - IVA certo em todas as linhas (artigo, serviço, hora; 23/13/6/0 %);
+  - totais = soma das linhas;
+  - stock entra e sai uma só vez;
+  - conta a pagar e conta a receber criadas com o valor certo, sem financeiro fantasma;
+  - o dono nunca vê «Permissão negada» nos ecrãs da empresa;
+  - nenhuma empresa vê dados de outra;
+  - zero erros PHP e JS.
+- **Frentes:**
+  - funcional (Beatriz);
+  - automático/back-end e regressão (Diogo);
+  - telemóvel e computador (Mónica);
+  - tempos (Rafael);
+  - dados e estados de erro (Lara).
+- **Data:** 2026-11-30

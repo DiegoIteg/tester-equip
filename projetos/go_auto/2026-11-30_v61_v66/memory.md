@@ -1,0 +1,4 @@
+# Memória — Go Auto v61 a v66 (30/11/2026)
+- 2026-11-30 | Resolvido | Campanha v61–v66: 47 situações em réplica (taxas 23/13/6/0, compras, orçamentos, acessos, separação de empresas, telemóvel, tempos) + ponta a ponta de compras e orçamentos. Veredicto: pode publicar | campanha_func.js, campanha_acessos.js
+- 2026-11-30 | Falha | Encontradas e corrigidas: financeiro do orçamento sem parcelas (Crítico, v66), setores de horas vazios (Crítico, v66), custo do stock com IVA e preço de compra da encomenda (Importante, v67), conta a pagar reaberta vazia (Importante, v67) | relatorio_de_testes.md
+- 2026-11-30 | Aprendizagem | Nos testes de acessos, depois de entrar em /app/ é preciso abrir /index.php antes de varrer ecrãs (sessão do sistema completo); no telemóvel os ecrãs abrem dentro da app (webv-frame), não por index.php | campanha_acessos.js
