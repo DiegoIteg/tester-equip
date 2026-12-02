@@ -29,7 +29,7 @@ async function cabecalho(p, fatura) {
   await p.goto(B + '/index.php?class=RecepcaoMercadoriaForm&method=onShow', { waitUntil: 'networkidle' }); await p.waitForTimeout(1800);
   await cabecalho(p, 'FT DESC/' + Date.now() % 100000);
   const f1 = await linha(p, 10, '8,00', '50');
-  ok('1.ª fatura: preço proposto 8,00 (preço de compra do artigo)', f1.antes.orc === '8,00', JSON.stringify(f1.antes));
+  ok('1.ª fatura: ao escolher o artigo NÃO vem preço nem desconto (só IVA)', f1.antes.orc === '' && f1.antes.pv === '', JSON.stringify(f1.antes));
   ok('1.ª fatura: 10 × 8,00 − 50 % = 40,00 + IVA 9,20 = 49,20', f1.depois.total === '49,20' || f1.depois.fat === '49,20', JSON.stringify(f1.depois));
   await p.click('button:has-text("Gravar")'); await p.waitForTimeout(4500);
   const rec1 = db('SELECT id, valor_tota_compra, valor_total_iva, valor_total_produtos FROM recepcao_mercadoria ORDER BY id DESC LIMIT 1')[0];
@@ -39,10 +39,16 @@ async function cabecalho(p, fatura) {
   // 2.ª fatura: mesmo artigo, SEM desconto
   await p.goto(B + '/index.php?class=RecepcaoMercadoriaForm&method=onShow', { waitUntil: 'networkidle' }); await p.waitForTimeout(1800);
   await cabecalho(p, 'FT SEM/' + Date.now() % 100000);
-  const f2 = await linha(p, 10, null, null);
-  ok('2.ª fatura (sem desconto): preço proposto 8,00 e não 4,00', f2.antes.orc === '8,00' && (f2.depois.pv === '' || f2.depois.pv === '8,00'), JSON.stringify(f2.antes) + ' → ' + JSON.stringify(f2.depois));
+  const f2a = await linha(p, 10, null, null);
+  ok('2.ª fatura: ao escolher o artigo não vem preço nem o desconto da anterior', f2a.antes.orc === '' && f2a.antes.pv === '' && (f2a.depois.desc === '' || f2a.depois.desc === '0'), JSON.stringify(f2a.antes) + ' → ' + JSON.stringify(f2a.depois));
+  const pv2 = p.locator('[name="mov_stock_recepcao_mercadoria_recepcao_mercadoria_pv[]"]').first(); await pv2.fill('8,00'); await pv2.press('Tab'); await p.waitForTimeout(1800);
+  const f2 = { depois: await p.evaluate(() => ({ desc: document.querySelector('[name="mov_stock_recepcao_mercadoria_recepcao_mercadoria_desc_perc_unit[]"]').value, total: document.querySelector('[name="mov_stock_recepcao_mercadoria_valor_total[]"]').value, fat: document.querySelector('[name=valor_tota_compra]')?.value, iva: document.querySelector('[name="mov_stock_recepcao_mercadoria_cad_produtos_impostos_compras_id[]"]').value })) };
+  ok('2.ª fatura: o IVA vem do artigo', f2.depois.iva === '23,00' || f2.depois.iva === '23', JSON.stringify(f2.depois));
   ok('2.ª fatura: 10 × 8,00 = 80,00 + IVA 18,40 = 98,40, sem desconto', f2.depois.fat === '98,40' && (f2.depois.desc === '' || f2.depois.desc === '0'), JSON.stringify(f2.depois));
   await p.screenshot({ path: SH + 'v70_2a_fatura.png', fullPage: false });
+  await p.click('button:has-text("Gravar")'); await p.waitForTimeout(4500);
+  const l2 = db(`SELECT m.valor_unitario vu, m.valor_total vt, r.valor_tota_compra t FROM mov_stock m JOIN recepcao_mercadoria r ON r.id = m.recepcao_mercadoria_id WHERE m.motivo_mov_id IS NOT NULL ORDER BY m.id DESC LIMIT 1`)[0];
+  ok('2.ª fatura gravada: linha guarda 8,00 e total 98,40', l2 && Math.abs(+l2.vu - 8) < 0.001 && Math.abs(+l2.t - 98.4) < 0.01, JSON.stringify(l2));
   ok('Sem erros JS', js.length === 0, js.join(' | '));
   await b.close();
   console.log(R.every(Boolean) ? 'TUDO PASSA' : 'HÁ FALHAS');

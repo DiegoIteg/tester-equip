@@ -87,3 +87,6 @@
 - 2026-12-02 | Resolvido | v70: preço de compra = preço da fatura antes do desconto, sem IVA; custo médio continua líquido. desconto_gravado.js 7/7; regressão de compras sem falhas novas (as 2 de contas a pagar já existiam na v69). Instalada em produção com cópia e desfazer | v70
 - 2026-12-02 | Pendente | 61 artigos da t18 com preço de compra líquido; script de correção pronto (só leitura por omissão), aguarda «sim» do Diego | /root/diag_setores/corrigir_pc_v70.php
 - 2026-12-02 | Aprendizagem | O registo SQL (system_sql_log, SQLite) guarda receções mesmo depois de apagadas: serve para auditar o que o cliente lançou e apagou | produção
+- 2026-12-02 | Preferência | REGRA DO DIEGO: numa fatura de compra o preço e o desconto são os do momento e NUNCA se carregam da ficha; ao escolher o artigo só vêm a descrição e o IVA («é assim que os sistemas funcionam») | v70b
+- 2026-12-02 | Resolvido | v70b instalada e testada: sem preço/desconto pré-preenchidos, linha sem preço recusada, linha guarda o preço escrito; encomendas mantêm o preço acordado | v70b
+- 2026-12-02 | Aprendizagem | Campos da grelha que não são colunas do modelo (ex.: «PVP Unit» = recepcao_mercadoria_pv) são descartados por fromArray no storeItems: ler do $param por __row__id | RecepcaoMercadoriaForm

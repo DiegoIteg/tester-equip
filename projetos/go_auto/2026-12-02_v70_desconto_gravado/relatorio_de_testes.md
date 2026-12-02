@@ -35,3 +35,15 @@ Na v67 (30/11) o «preço de compra» do artigo passou a ser gravado com o valor
 
 ## 7. Veredicto (Hélder)
 **Pode usar.** A falha está corrigida e retestada. Fica pendente: repor os 61 preços (com «sim») e a Lacerda voltar a lançar as faturas que apagou.
+
+## 8. v70b — regra do Diego (02/12, 16h45)
+> «Ao cadastrar uma fatura, o preço de compra assim como os descontos jamais podem ser carregados: é o preço da hora. A única coisa que puxa é a descrição e o IVA. É assim que os sistemas funcionam.»
+
+- Ao escolher o artigo numa fatura de compra **só vêm a descrição e o IVA**; «PVP Unit» e «% Desc.» ficam vazios para escrever.
+- Linha com quantidade e **sem preço não grava** (aviso: «Escreva o preço da fatura…»), para não entrar stock a 0 €.
+- A linha guarda o preço escrito (antes do desconto), para reabrir/editar certo; a ficha do artigo fica com esse último preço (referência para listas de compras).
+- Receção a partir de uma **encomenda**: continua a trazer o preço combinado na encomenda (é o preço acordado com o fornecedor, não o da ficha).
+- Testes: `desconto_gravado.js` 9/9 (inclui 2.ª fatura sem preço nem desconto da anterior e gravação 8,00 / 98,40); preço da ficha 5 → fatura a 8 → ficha 8 ✔; `compras_resto_v70b.js` receção direta 6/6 (sem preço é recusada; com 4,00 → 21,20 e conta a pagar); `compras_e2e.js` sem falhas novas.
+- Instalada 02/12 16:57 (cópia `/home/goauto/backup_pack_v70b_20261202_165746`, desfazer pronto); login 200, app 200, API 401.
+- Achado no caminho: o «PVP Unit» nunca chegava ao servidor (não é coluna do movimento e o modelo descartava-o); passa a ler-se do formulário linha a linha.
+- Com esta regra, os 61 preços errados da Lacerda **já não entram nas faturas**; só afetam estimativas de listas de compras. A correção continua preparada e aguarda «sim».
